@@ -230,3 +230,9 @@ Four decisions shape most of the code.
 - **No email.** The inbox in the app is the only notice.
 - **Editing together is for the rich editor.** The Markdown source editor and settling clashes hold the page alone. Front matter is each person's own while editing together: the one who saves writes theirs. The shared document lives in the browsers and the server's memory; if the server restarts, the browsers give it back when they reconnect, but a page nobody has open starts again from the stored draft, which can be up to a second or two behind what was typed last.
 - **Viewers cannot follow along live.** They can open the draft and see it as it was last stored.
+
+## License
+
+SeeAlso is free to use, not for resale. It is available under the MIT License with the [Commons Clause](https://commonsclause.com/): you may use it, including at work, and change and share it, but you may not sell it, or charge for a product or service (hosting and support included) whose value comes entirely or substantially from it. The full terms are in [LICENSE](LICENSE), and they are what counts.
+
+This covers SeeAlso's own code. Third-party software keeps its own license, such as draw.io's viewer in [web/public/vendor/drawio](web/public/vendor/drawio/LICENSE).
