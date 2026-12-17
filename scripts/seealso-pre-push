@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Git pre-push hook: tells SeeAlso which files the pushed commits change.
+
+For code repositories whose host cannot send SeeAlso a webhook, or a SeeAlso
+the host cannot reach (one running on your own machine). Install it in the
+code repository, not the docs:
+
+    cp seealso-pre-push <code repo>/.git/hooks/pre-push
+    chmod +x <code repo>/.git/hooks/pre-push
+    git -C <code repo> config seealso.hookUrl  http://localhost:7480/api/hooks/code/<id>
+    git -C <code repo> config seealso.hookSecret <secret>
+
+Both values are under Settings > Code repositories. They live in the
+repository's .git/config, which is never pushed. The hook never stops a push:
+if SeeAlso cannot be reached it says so and the push goes ahead.
+"""
+import json
+import subprocess
+import sys
+import urllib.request
+
+ZERO = "0" * 40
+
+
+def git(*args):
+    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+
+
+def config(key):
+    try:
+        return git("config", "--get", key).strip()
+    except subprocess.CalledProcessError:
+        return ""
+
+
+def main():
+    url, secret = config("seealso.hookUrl"), config("seealso.hookSecret")
+    if not url or not secret:
+        print("seealso: set seealso.hookUrl and seealso.hookSecret to tell SeeAlso about pushes", file=sys.stderr)
+        return
+    remote = sys.argv[1] if len(sys.argv) > 1 else "origin"
+    for line in sys.stdin:
+        parts = line.split()
+        if len(parts) != 4:
+            continue
+        _, local_sha, remote_ref, remote_sha = parts
+        if local_sha == ZERO or not remote_ref.startswith("refs/heads/"):
+            continue  # a deleted branch, or a tag
+        if remote_sha == ZERO:
+            span = [local_sha, "--not", f"--remotes={remote}"]  # a new branch: what the remote lacks
+        else:
+            span = [f"{remote_sha}..{local_sha}"]
+        commits = []
+        for sha in git("rev-list", "--reverse", *span).split():
+            author, at, message = git("show", "-s", "--format=%an%x00%aI%x00%s", sha).split("\0", 2)
+            paths = git("diff-tree", "--no-commit-id", "--name-only", "-r", "--root", sha).split("\n")
+            commits.append({"id": sha, "author": author, "timestamp": at, "message": message.strip(),
+                            "paths": [p for p in paths if p]})
+        if not commits:
+            continue
+        body = json.dumps({"branch": remote_ref[len("refs/heads/"):], "commits": commits}).encode()
+        req = urllib.request.Request(url, data=body, method="POST", headers={
+            "Authorization": "Bearer " + secret, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                print(f"seealso: told about {len(commits)} commit(s): {resp.read().decode()[:300]}", file=sys.stderr)
+        except Exception as e:  # never block the push
+            print(f"seealso: could not reach {url}: {e}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        print(f"seealso: {e}", file=sys.stderr)
+    sys.exit(0)

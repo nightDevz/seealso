@@ -1,0 +1,44 @@
+# Services for local development. The credentials are for development only.
+#   postgres  the database
+#   s3        S3-compatible storage for large files (videos)
+#   kroki     draws PlantUML, DBML and other diagrams the browser cannot
+name: see-also
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: seealso
+      POSTGRES_PASSWORD: seealso-dev-only
+      POSTGRES_DB: seealso
+    ports:
+      - "127.0.0.1:55490:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seealso"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  s3:
+    # RustFS, an S3-compatible server (MinIO no longer publishes free images).
+    # Measured at about 30 MB of memory. Production can use any S3 service.
+    image: rustfs/rustfs:latest
+    command: /data
+    environment:
+      RUSTFS_ACCESS_KEY: seealso
+      RUSTFS_SECRET_KEY: seealso-dev-only
+    ports:
+      - "127.0.0.1:55491:9000"
+    volumes:
+      - s3data:/data
+  kroki:
+    image: yuzutech/kroki:latest
+    ports:
+      - "127.0.0.1:55493:8000"
+    # Measured at about 130 MB idle and under 270 MB after a burst of renders.
+    mem_limit: 512m
+    environment:
+      KROKI_SAFE_MODE: secure
+volumes:
+  pgdata:
+  s3data:

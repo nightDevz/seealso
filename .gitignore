@@ -1,0 +1,43 @@
+node_modules/
+.DS_Store
+/data/
+/web/dist/
+/web/tests/shots/
+/deploy/.env
+/.env.local
+
+# Environment files and secrets: never commit these, in any folder.
+# Only the blank template (.env.example) is kept.
+.env
+.env.*
+*.env
+.envrc
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+credentials*.json
+client_secret*.json
+service-account*.json
+secrets/
+.secrets/
+.netrc
+.npmrc
+
+# Tailscale: auth keys, node state, certificates and serve/Funnel settings.
+.tailscale/
+tailscale/
+tailscaled.state*
+tailscale*.json
+*.ts.net.crt
+*.ts.net.key
+
+# Local databases and logs
+*.sqlite
+*.sqlite3
+*.db
+*.log

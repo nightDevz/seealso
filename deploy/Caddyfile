@@ -1,0 +1,12 @@
+# HTTPS in front of SeeAlso. Caddy gets a certificate for the domain from
+# Let's Encrypt by itself; the domain must point at this machine and ports
+# 80 and 443 must be reachable. WebSockets (the live channel) pass through.
+{$SEEALSO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy seealso:7480
+	header Strict-Transport-Security "max-age=31536000"
+	# Large uploads (videos) go through; SeeAlso enforces its own limit.
+	request_body {
+		max_size 4GB
+	}
+}

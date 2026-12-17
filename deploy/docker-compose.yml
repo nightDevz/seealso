@@ -1,0 +1,84 @@
+# SeeAlso for production on one machine: the app, Postgres, and Caddy in
+# front for HTTPS (it gets and renews a certificate by itself). Optionally
+# Kroki, for PlantUML, DBML and other diagrams: `--profile kroki`.
+#
+#   cp .env.example .env        # and fill it in
+#   docker compose up -d --build
+#
+# The pages are in the seealso volume (git repositories, and uploaded
+# videos and large files unless an S3 store is configured); everything else
+# is in the postgres volume. Back up both. See the README, "Deploy".
+name: seealso
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      SEEALSO_DOMAIN: ${SEEALSO_DOMAIN:?set SEEALSO_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      seealso:
+        condition: service_healthy
+
+  seealso:
+    build: ..
+    image: seealso:latest
+    restart: unless-stopped
+    environment:
+      SEEALSO_PUBLIC_URL: ${SEEALSO_PUBLIC_URL:-https://${SEEALSO_DOMAIN}}
+      SEEALSO_DATABASE_URL: postgres://seealso:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/seealso?sslmode=disable
+      SEEALSO_SECRET_KEY: ${SEEALSO_SECRET_KEY:?set SEEALSO_SECRET_KEY in .env}
+      SEEALSO_GOOGLE_CLIENT_ID: ${SEEALSO_GOOGLE_CLIENT_ID:-}
+      SEEALSO_GOOGLE_CLIENT_SECRET: ${SEEALSO_GOOGLE_CLIENT_SECRET:-}
+      SEEALSO_GOOGLE_DOMAIN: ${SEEALSO_GOOGLE_DOMAIN:-}
+      SEEALSO_ADMIN_EMAILS: ${SEEALSO_ADMIN_EMAILS:-}
+      SEEALSO_FIGMA_EMBEDS: ${SEEALSO_FIGMA_EMBEDS:-true}
+      SEEALSO_MAKER_CREDIT: ${SEEALSO_MAKER_CREDIT:-true}
+      SEEALSO_S3_ENDPOINT: ${SEEALSO_S3_ENDPOINT:-}
+      SEEALSO_S3_BUCKET: ${SEEALSO_S3_BUCKET:-seealso}
+      SEEALSO_S3_REGION: ${SEEALSO_S3_REGION:-}
+      SEEALSO_S3_ACCESS_KEY: ${SEEALSO_S3_ACCESS_KEY:-}
+      SEEALSO_S3_SECRET_KEY: ${SEEALSO_S3_SECRET_KEY:-}
+      SEEALSO_KROKI_URL: ${SEEALSO_KROKI_URL:-}
+    volumes:
+      - seealso:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Reached only through Caddy; nothing is published from here.
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: seealso
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: seealso
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seealso"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  kroki:
+    profiles: [kroki]
+    image: yuzutech/kroki:latest
+    restart: unless-stopped
+    # Measured at about 130 MB idle and under 270 MB after a burst of renders.
+    mem_limit: 512m
+    environment:
+      KROKI_SAFE_MODE: secure
+
+volumes:
+  seealso:
+  postgres:
+  caddy_data:
+  caddy_config:

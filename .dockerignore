@@ -1,0 +1,11 @@
+.git
+data
+spikes
+web/node_modules
+web/dist
+web/tests/shots
+**/.DS_Store
+
+# Environment files never belong in an image.
+**/.env
+**/.env.*
