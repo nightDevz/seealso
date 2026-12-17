@@ -6,6 +6,8 @@ Write pages together in a live editor, and turn complicated choices into decisio
 
 > **An ongoing project.** SeeAlso aims to improve how teams document and build software together, in a way that works well with AI-driven development. It is usable today and still changing: see [where it is going](#where-it-is-going) and the [known limits](#known-limits).
 
+![A page about the billing service, marked because the code it describes has changed. It shows the commit that changed it and the two pages that depend on it.](docs/images/out-of-date.png)
+
 [Run it](#run-it) · [Deploy](#deploy) · [All features in detail](docs/features.md) · [Known limits](#known-limits)
 
 ## Problems it solves
@@ -18,7 +20,7 @@ Write pages together in a live editor, and turn complicated choices into decisio
 | **AI agents change code without context**, or fill their context reading everything. | Agents ask for the pages about the files they will change, choose by summary, and read only the sections they need. |
 | **The truth lives in two places.** Product and QA use a wiki; engineers keep Markdown in their repositories. | One set of pages, with a rich editor for some and git for others. |
 | **Writing docs together is slow.** People wait their turn, or merge copies by hand. | Several people edit the same page at once and see each other type. |
-| **Complicated decisions get lost in long pages.** | A decision tree takes readers through the choices one step at a time, with the consequences of each. |
+| **Complicated decisions get lost in long pages**, and so do an agent's findings. | A decision tree takes readers through the choices one step at a time, with what each one changes, what could break and how hard it is. |
 | **Important pages change without approval.** | Folders can require a reviewer. The rule holds in the browser, for git pushes and for agents. |
 
 ## Highlights
@@ -27,19 +29,27 @@ Write pages together in a live editor, and turn complicated choices into decisio
 
 Open a page in the rich editor and write it with your team at the same time. Everyone sees the others' cursors and words as they are typed, with no waiting for a page to be free and no copies to merge later.
 
+![Two people adding to the same release checklist at the same time, with a named cursor for the other person.](docs/images/co-editing.gif)
+
 - **Easy for everyone.** A rich editor for people who don't write Markdown, and a Markdown source editor, one person at a time, for people who do.
 - **Nothing gets overwritten.** If someone changes the page elsewhere, with a git push for example, the change is merged into your draft. If both changed the same lines, you choose which to keep.
 - **Discuss it in place.** Comment on any passage, @mention a teammate and resolve the thread when it is settled.
 
-### Decision trees people can click through
+### Decision trees: see what a choice costs before you make it
 
-Some knowledge is a set of choices, not a page of text: how to handle a failed payment, which database to pick, what to do in an incident. Write it as a decision tree, and readers walk through it one step at a time, seeing what each choice leads to.
+A hard decision usually arrives as a long document, or as a long answer from an AI agent. A decision tree turns it into questions you click through, and shows what each answer means for your project.
 
-- **See the cost of a choice.** Each step can list its consequences, the changes it needs and the bugs it risks, rated by difficulty and impact.
-- **Three ways to read it.** Walk through it step by step, see it as a flow diagram, or scan the whole outline.
-- **Act on the result.** Copy the path you took into a ticket, or give it to an AI agent to investigate.
+![Someone answers three questions about a failed payment, sees the change and the bug that path brings, then opens the whole tree as a flow diagram.](docs/images/decision-tree.gif)
 
-A tree is a block of plain text in the page, so it has a history and is reviewed like everything else:
+- **Decide with less effort.** You answer one question at a time. The choices you made stay on screen, and you can step back to try another path.
+- **Understand what an agent found.** Ask an agent to research a question, and it can write its findings as a tree: the options it found and what each one would take. That is quicker to check than pages of text.
+- **See the effect on your project.** Each step lists its consequences, the changes it needs and the bugs it risks. A change or a bug can link to the page, the code or the ticket it is about.
+- **Know how hard it will be from where the project is now.** Changes and bugs are rated by difficulty and by impact, meaning how much of the code they touch. An agent can check those ratings against your code as it is today, and tell you what is already done.
+- **Compare paths.** Each path adds up what there is to fix, by difficulty and by impact.
+- **Read it your way.** Walk through it step by step, see the whole tree as a flow diagram, or scan the outline.
+- **Act on the result.** Copy the path you took into a ticket, or hand it to an agent to investigate.
+
+A tree is a block of plain text in the page, so it has a history and is reviewed like everything else. A small one looks like this:
 
 ````markdown
 ```decision-tree
@@ -100,7 +110,7 @@ steps:
 - **Diagrams:** Mermaid, Graphviz and D2, plus PlantUML, C4, DBML and others through [Kroki](https://kroki.io). Excalidraw and draw.io files are shown as drawings.
 - **API references** from OpenAPI, AsyncAPI and Protobuf files.
 - **Designs:** live Figma embeds, and pinned designs that record the version agreed for a piece of work.
-- **[Decision trees](#decision-trees-people-can-click-through)** that readers click through, with the consequences of each choice.
+- **[Decision trees](#decision-trees-see-what-a-choice-costs-before-you-make-it)** that readers click through, with the consequences of each choice.
 - **Interactive prototypes:** HTML pages and React components that run in a sandbox.
 - **Files:** PDF, Word, spreadsheets and video in the page, and copies of Google Docs that stay up to date.
 
