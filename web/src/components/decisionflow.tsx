@@ -15,6 +15,7 @@ import {
   ReactFlow,
   type Edge,
   type EdgeProps,
+  type FitViewOptions,
   type Node,
   type NodeProps,
   type ReactFlowInstance,
@@ -25,6 +26,9 @@ import '@xyflow/react/style.css'
 import type { DecisionTree } from '../markdown/decisiontree'
 
 const width = 184
+
+/** Room around the tree for the buttons drawn over the canvas: Copy path and full screen at the top, zoom on the left. */
+const fit: FitViewOptions<StepNode> = { padding: { top: '60px', left: '56px', right: '20px', bottom: '24px' }, maxZoom: 1 }
 
 type StepData = { title: string; kind: 'decision' | 'outcome' | 'missing'; changes: number; bugs: number; onPath: boolean; current: boolean; start: boolean }
 type StepNode = Node<StepData, 'step'>
@@ -143,7 +147,7 @@ export default function DecisionFlow({ tree, path, onOpen, onCopy, children }: {
 
   useEffect(() => {
     // The canvas changes size: fit the tree to it again once it has.
-    const t = setTimeout(() => flow.current?.fitView({ padding: 0.12, maxZoom: 1 }), 60)
+    const t = setTimeout(() => flow.current?.fitView(fit), 60)
     if (!full) return () => clearTimeout(t)
     const key = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false)
     document.addEventListener('keydown', key)
@@ -155,7 +159,7 @@ export default function DecisionFlow({ tree, path, onOpen, onCopy, children }: {
 
   return (
     <div className={`dflow-wrap${full ? ' full' : ''}`} role={full ? 'dialog' : undefined} aria-label={full ? 'Decision tree flow' : undefined}>
-      <div className="dflow" style={full ? undefined : { height: Math.min(600, Math.max(300, height * 0.75 + 60)) }}>
+      <div className="dflow" style={full ? undefined : { height: Math.min(600, Math.max(300, height * 0.75 + 84)) }}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -171,7 +175,7 @@ export default function DecisionFlow({ tree, path, onOpen, onCopy, children }: {
           minZoom={0.25}
           maxZoom={1.6}
           fitView
-          fitViewOptions={{ padding: 0.12, maxZoom: 1 }}
+          fitViewOptions={fit}
         >
           <Background gap={18} size={1} />
           <Controls showInteractive={false} />
